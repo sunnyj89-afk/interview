@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>특수교육과 면접 연습</title>
-<meta name="claude:search" content="Korean interview practice app for a special education department: 20 major questions and 10 current-affairs questions with model answers, outlines and follow-up questions. A person hides answers, times themselves, rewrites answers in their own words, marks progress and runs a random mock interview. Tactile-paving yellow with braille question numbers. Also: flashcards, 면접 예상문제, 모의면접.">
+<meta name="claude:search" content="Korean interview practice app for a special education department: 20 major questions and 10 current-affairs questions with model answers, outlines and follow-up questions. A person hides answers, times themselves, rewrites answers in their own words, marks progress memorises 19 key terms by hiding their meanings, and runs a random mock interview. Tactile-paving yellow with braille question numbers. Also: flashcards, 면접 예상문제, 모의면접.">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#ffd21f"><meta name="apple-mobile-web-app-title" content="면접 연습">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
@@ -27,11 +27,11 @@ h1{font-size:clamp(30px,8vw,46px);line-height:1.12;font-weight:800;letter-spacin
 header p{font-size:16px;margin-top:8px;font-weight:600}
 nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
 nav .w{display:flex;gap:4px}
-nav button{flex:1;border:0;border-radius:0;border-bottom:4px solid transparent;padding:10px 2px;min-height:52px}
+nav button{flex:1 1 auto;white-space:nowrap;border:0;border-radius:0;border-bottom:4px solid transparent;padding:10px 2px;min-height:52px}
 nav button[aria-pressed=true]{background:none;color:var(--ink);border-color:var(--y)}
 </style>
 <header id="top"><div class="w"><div><h1>특수교육과 면접 연습</h1><p id="prog">전공 20문제, 시사교양 10문제</p></div></div></header>
-<nav aria-label="메뉴"><div class="w"><button data-go="major">전공</button><button data-go="general">시사교양</button><button data-go="review">더 연습</button><button data-go="mock">모의면접</button></div></nav>
+<nav aria-label="메뉴"><div class="w"><button data-go="major">전공</button><button data-go="general">시사교양</button><button data-go="terms">용어</button><button data-go="review">더 연습</button><button data-go="mock">모의면접</button></div></nav>
 <style>
 main{padding-block:18px 70px}
 #find{width:100%;min-height:48px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 14px}
@@ -54,6 +54,10 @@ textarea{width:100%;min-height:300px;font-size:17px;line-height:1.7;border:1.5px
 details{border-bottom:1px solid var(--line);padding:10px 0}summary{font-weight:600;cursor:pointer;min-height:32px}
 .pn{display:flex;justify-content:space-between;gap:8px;margin-top:30px}
 .mq{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:12px}
+.tb{position:sticky;top:53px;background:var(--bg);padding:10px 0;z-index:1}
+.tr{border-bottom:1px solid var(--line);padding:6px 0 12px}
+.tr .tt{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;background:none;padding:6px 0;text-align:start;font-size:18px;font-weight:800}
+.tt span{font-size:14px;color:var(--blue);font-weight:600;white-space:nowrap}.tr p{margin-bottom:10px}.tr .row button{font-size:14px;padding:4px 12px}
 </style>
 <main class="w" id="app"></main>
 <script>
@@ -182,6 +186,29 @@ const J=[
 "같은 장애명을 가진 학생이라도 강점과 흥미, 의사소통 방식, 배우는 속도가 모두 다르기 때문입니다. 장애 유형만 보고 똑같이 가르치면 실제로 배우지 못하는 학생이 생깁니다.\n다양성을 고려하면 첫째, 학생이 자기 수준에서 성공을 경험해 참여와 동기가 높아집니다. 둘째, 학습의 장벽을 미리 줄여 도전행동과 소외를 예방할 수 있습니다. 셋째, 모든 학생의 교육받을 권리를 실질적으로 보장합니다.\n이를 위해 보편적 학습설계로 처음부터 여러 방법을 준비하고, 필요한 학생에게는 IEP에 따른 개별화된 지원을 더해야 합니다. 예를 들어 같은 '시장 보기' 수업에서도 한 학생은 계산을, 다른 학생은 그림 목록에서 물건 찾기를 배울 수 있습니다.\n모두에게 같은 것을 주는 것이 아니라, 각자에게 필요한 것을 주는 것이 교육의 공정함이라고 생각합니다.",
 [["한 반에 수준 차이가 매우 크면 어떻게 수업하겠습니까?","같은 주제 아래 목표를 여러 수준으로 나누고, 활동과 자료에 선택지를 두며, 소집단과 개별 지도를 번갈아 하겠다고 답합니다."]],"사람마다 다른 방식으로 배운다는 것을 느낀 경험"]
 ];
+const T=[
+["법과 제도",[["특수교육","학생의 교육적 요구에 맞는 교육과정과 특수교육 관련서비스를 함께 제공하는 교육",[1,5]],
+["특수교육 관련서비스","교육에 필요한 인적·물적 자원을 제공하는 서비스. 상담, 가족, 치료, 지원인력, 보조공학기기, 통학 지원 등",[1]],
+["개별화교육계획(IEP)","학생별 현재 수준, 목표, 내용, 방법, 평가계획, 관련서비스를 담은 계획. 매 학기 시작일부터 30일 이내에 작성",[18]],
+["전환교육","졸업 후 직업, 주거, 지역사회 생활로 원활히 옮겨 가도록 준비시키는 교육",[3]]]],
+["배치와 통합",[["연계적 서비스 체계","일반학급부터 특수학급, 특수학교, 가정·병원까지 연속적으로 이어지는 배치 단계",[2]],
+["최소제한환경","가능한 한 또래와 함께 배우게 하고, 충분한 지원으로도 어려울 때 더 집중적인 환경을 고려하는 배치 원리",[2]],
+["통합교육","일반학교에서 장애로 차별받지 않고 또래와 함께, 개인의 교육적 요구에 맞는 교육을 받는 것",[8,9]]]],
+["수업 방법",[["보편적 학습설계(UDL)","처음부터 모두가 접근할 수 있게 설계하는 수업. 참여, 표상, 행동과 표현의 세 원리",[4,20]],
+["교수적 수정","학습 환경, 집단 구성, 방법, 내용, 평가를 특정 학생에게 맞게 조정하는 것",[9]],
+["협력교수","일반교사와 특수교사가 동등한 책임으로 함께 계획하고, 가르치고, 평가하는 것",[19]],
+["중도중복장애","장애 정도가 심하거나 둘 이상 겹쳐, 여러 영역에서 집중적이고 지속적인 지원이 필요한 상태",[16,17]],
+["부분참여의 원리","활동 전체를 혼자 하지 못해도 할 수 있는 부분에 의미 있게 참여하게 하는 것",[16]]]],
+["행동 지원",[["긍정적 행동지원(PBS)","벌 대신 환경을 바꾸고 바람직한 행동을 가르쳐 예방하는 접근. 전체, 소집단, 개별의 3단계",[12]],
+["도전행동의 기능","그 행동을 하는 이유. 관심 끌기, 회피, 물건·활동 얻기, 감각 자극",[13]],
+["대체행동","도전행동과 같은 기능을 하는 바람직한 행동. 더 쉽고 빠르게 원하는 결과를 얻을 수 있어야 함",[13]]]],
+["공학과 의사소통",[["보조공학","장애인의 기능을 유지·향상시키는 기기와, 그 기기의 선택과 사용을 돕는 서비스",[6]],
+["보완대체의사소통(AAC)","말을 보완하거나 대신하는 모든 의사소통 방법. 상징, 보조도구, 기법, 전략으로 구성",[14,15]],
+["에듀테크","교육과 디지털 기술을 결합해 교육의 효과와 접근성을 높이는 것",[7,11]],
+["디지털 역량","교육목표에 맞는 디지털 도구를 고르고, 활용하고, 평가하는 능력과 윤리 의식",[10]]]]
+];
+let tn=0;T.forEach(g=>g[1].forEach(t=>t.id='t'+(++tn)));const TS=T.flatMap(g=>g[1]),seen=new Set();let left=false;
+const PAIR=[["UDL과 교수적 수정의 차이","UDL은 처음부터 모두를 위해 설계하는 것이고, 교수적 수정은 정해진 수업을 특정 학생에게 맞게 조정하는 것"],["보조공학과 에듀테크의 차이","보조공학은 장애로 인한 기능의 어려움을 지원하고, 에듀테크는 모든 학습자의 교육에 쓰임"]];
 const Q=[...J.map((x,i)=>({id:'j'+(i+1),n:i+1,c:'전공',x})),...G.map((x,i)=>({id:'g'+(i+1),n:i+1,c:'시사교양',x}))].map(o=>({id:o.id,n:o.n,c:o.c,q:o.x[0],k:o.x[1],a:o.x[2],f:o.x[3],m:o.x[4]}));
 const by=Object.fromEntries(Q.map(q=>[q.id,q])),$=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -233,8 +260,16 @@ const mock=()=>{pick=pick||[rnd('시사교양'),rnd('전공')];
 app.innerHTML=`<p class="note" style="margin-bottom:4px">시사교양 1문제와 전공 1문제를 무작위로 뽑았습니다. 소리 내어 답한 뒤 확인하세요.</p>${timer}`+pick.map(id=>{const q=by[id];return `<section class="mq"><div class="qh">${br(q.n)}<span>${q.c} ${q.n}</span></div><h2>${esc(q.q)}</h2><details><summary>답변 확인</summary><div class="ans">${paras(A(id))}</div><h3>이어서 나올 수 있는 질문</h3>${follow(q)}</details><div class="row" style="margin-top:12px"><button data-r="${id}" aria-pressed="${S(id)==1}">더 연습에 담기</button></div></section>`}).join('')+`<button class="p" id="nw">새로 뽑기</button>`;
 bindTimer();$('#nw').onclick=()=>{const n=[rnd('시사교양'),rnd('전공')];pick=n;draw()};
 app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const id=b.dataset.r;put(id,{s:S(id)==1?0:1});b.setAttribute('aria-pressed',S(id)==1)})};
-const cur=()=>{const h=location.hash.slice(1);return by[h]||['major','general','review','mock'].includes(h)?h:'major'};
-const draw=()=>{stop();const v=cur();by[v]?show(v):v=='mock'?mock():home(v);const on=by[v]?back:v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go==on));prog();const y=$('nav').offsetTop;if(by[v])scrollTo(0,$('#top').offsetHeight);else scrollTo(0,0)};
+const known=id=>by[id]||TS.some(t=>t.id==id);
+const trow=t=>`<div class="tr"><button class="tt" data-t="${t.id}" aria-expanded="${seen.has(t.id)}">${esc(t[0])}<span>${seen.has(t.id)?'가리기':'뜻 보기'}</span></button>${seen.has(t.id)?`<p>${esc(t[1])}</p>`:''}<div class="row"><button data-k="${t.id}" aria-pressed="${S(t.id)==2}">외웠어요</button>${t[2].map(n=>`<button data-q="j${n}">전공 ${n}</button>`).join('')}</div></div>`;
+const terms=()=>{back='terms';const n=TS.filter(t=>S(t.id)==2).length,all=TS.every(t=>seen.has(t.id));
+app.innerHTML=`<p class="note">뜻을 먼저 말해 본 뒤 용어를 눌러 확인하세요. 19개 중 ${n}개를 외웠어요.</p><div class="tb row"><button id="al">${all?'뜻 모두 가리기':'뜻 모두 보기'}</button><button id="lf" aria-pressed="${left}">못 외운 것만</button></div>`+(T.map(g=>{const L=g[1].filter(t=>!left||S(t.id)!=2);return L.length?`<h3>${g[0]}</h3>${L.map(trow).join('')}`:''}).join('')||'<p class="empty">19개를 모두 외웠어요.</p>')+`<h3>헷갈리기 쉬운 짝</h3>${PAIR.map(p=>`<details><summary>${p[0]}</summary><p>${p[1]}</p></details>`).join('')}`;
+const keep=s=>{terms();$(s)?.focus({preventScroll:true})};
+$('#al').onclick=()=>{TS.forEach(t=>all?seen.delete(t.id):seen.add(t.id));keep('#al')};$('#lf').onclick=()=>{left=!left;keep('#lf')};
+app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=b.dataset.t;seen.has(i)?seen.delete(i):seen.add(i);keep(`[data-t=${i}]`)});
+app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=b.dataset.k;put(i,{s:S(i)==2?0:2});keep(`[data-k=${i}]`)})};
+const cur=()=>{const h=location.hash.slice(1);return by[h]||['major','general','terms','review','mock'].includes(h)?h:'major'};
+const draw=()=>{stop();const v=cur();by[v]?show(v):v=='mock'?mock():v=='terms'?terms():home(v);const on=by[v]?back:v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go==on));prog();const y=$('nav').offsetTop;if(by[v])scrollTo(0,$('#top').offsetHeight);else scrollTo(0,0)};
 const go=v=>{if(cur()==v&&location.hash)draw();else location.hash=v};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{find='';go(b.dataset.go)});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)go(b.dataset.q)});
