@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>특수교육과 면접 연습</title>
-<meta name="claude:search" content="Korean interview practice app for a special education department: 20 major questions and 10 current-affairs questions with model answers, outlines and follow-up questions. A person hides answers, times themselves, rewrites answers in their own words, marks progress memorises 19 key terms by hiding their meanings, takes a ten-question multiple-choice quiz on them, writes definitions from memory with letter-by-letter marking and spaced review, and runs a random mock interview. Tactile-paving yellow with braille question numbers. Also: flashcards, 면접 예상문제, 모의면접.">
+<meta name="claude:search" content="Korean interview practice app for a special education department: 20 major questions and 10 current-affairs questions with model answers, outlines and follow-up questions. A person hides answers, times themselves, rewrites answers in their own words, marks progress memorises 19 key terms by hiding their meanings, takes a ten-question multiple-choice quiz on them, learns each definition in four steps (word order, particles, words, full writing) with letter-by-letter marking and spaced review, and runs a random mock interview. Tactile-paving yellow with braille question numbers. Also: flashcards, 면접 예상문제, 모의면접.">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#ffd21f"><meta name="apple-mobile-web-app-title" content="면접 연습">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
@@ -63,6 +63,10 @@ details{border-bottom:1px solid var(--line);padding:10px 0}summary{font-weight:6
 .score{font-size:52px;font-weight:800;line-height:1.1;margin:10px 0}#fb{margin-bottom:18px}
 #wt{min-height:170px}.df{line-height:1.9;font-size:18px}.df del{background:light-dark(#fde4e1,#5a2622);color:light-dark(#a11b14,#ffb4ac)}.df ins{background:light-dark(#d9e4ff,#2a3f86);color:light-dark(#12309c,#dbe4ff);font-weight:800;text-underline-offset:4px}
 .hint{background:var(--soft);border-radius:10px;padding:10px 14px;margin:12px 0}
+.sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0}.sg button{padding:6px 2px;font-size:14px;line-height:1.35}.sg small{display:block;font-size:13px;font-weight:400}
+.cz{line-height:2.7;font-size:18px;margin:14px 0}.cz input{height:40px;font-size:18px;text-align:center;border:0;border-bottom:2.5px solid var(--ink);background:var(--soft);border-radius:6px 6px 0 0;padding:0 4px;margin:0 2px}
+.cz .no{background:light-dark(#fde4e1,#5a2622);text-decoration:line-through;border-radius:4px;padding:3px 5px}.cz .yes{background:light-dark(#d9e4ff,#2a3f86);font-weight:800;border-radius:4px;padding:3px 5px}
+.built{min-height:96px;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0;font-size:18px}
 </style>
 <main class="w" id="app"></main>
 <script>
@@ -302,20 +306,41 @@ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=eq(i,j)?L[i+1][j+1]+1:Math
 const x=new Set(a),y=new Set(b);let i=0,j=0;while(i<n&&j<m){if(eq(i,j)&&L[i][j]==L[i+1][j+1]+1){x.delete(a[i++]);y.delete(b[j++])}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
 const out=(C,s,t)=>{let o='',on=false;C.forEach((c,k)=>{const f=s.has(k);if(f!=on){o+=f?`<${t}>`:`</${t}>`;on=f}o+=esc(c)});return o+(on?`</${t}>`:'')};
 return{ok:!x.size&&!y.size,pc:Math.floor(200*L[0][0]/((n+m)||1)),mine:out(A,x,'del'),ans:out(B,y,'ins')}};
-const begin=L=>{const d=getd(),k=d&&L.find(t=>t.id==d.id);if(k)L=[k,...L.filter(t=>t!=k)];wz={L,i:0,h:0,used:0,r:null,x:k?String(d.x||''):'',good:0};go('write')};
+const STG=['순서','토씨','낱말','전부 쓰기'],NOUN=/^(평가|효과|결과|성과)$/;
+const first=t=>W(t.id).f?4:Math.min(4,(W(t.id).v||0)+1);
+const letters=w=>norm(w).filter(c=>!skip(c)).join('');
+// 빈칸 만들기: [앞글, 빈칸 답, 뒷글] 목록
+const cloze=(t,s)=>{const ws=t[1].split(' ');let odd=0;return ws.map((w,i)=>{const m=w.match(/^(.*?)([.,()]*)$/),b=m[1],e=m[2];
+if(s==2){const k=!NOUN.test(b)&&b.match(/^(.*[가-힣)])(에서|으로|에게|까지|부터|이나|와|과|을|를|이|가|은|는|의|에|도|만)$/);return k?[k[1],k[2],e]:[w,'','']}
+return b.length>1&&!/[·()]/.test(b)&&odd++%2==0?['',b,e]:[w,'','']})};
+const order=t=>{const ws=t[1].split(' '),n=Math.ceil(ws.length/9),o=[];for(let i=0;i<ws.length;i+=n)o.push(ws.slice(i,i+n).join(' '));return o};
+const setS=s=>{Object.assign(wz,{s,h:0,used:0,r:null,x:'',o:null,n:0,miss:0,c:null,msg:''})};
+const step=(t,bk,end)=>{const s=wz.s,done=()=>{if((W(t.id).v||0)<s)put(t.id,{v:s})};let body='',full=false;
+if(s==1){const P=order(t);wz.o=wz.o||mix(P.map((x,i)=>({x,i})));full=wz.n>=P.length;
+body=`<p class="note">낱말을 순서대로 눌러 뜻을 완성하세요.</p><div class="built" aria-live="polite">${esc(P.slice(0,wz.n).join(' '))||'<span class="note">첫 낱말을 누르세요</span>'}</div><p role="status" style="min-height:30px">${full?`<b>완성했어요.</b> ${wz.miss?`${wz.miss}번 헷갈렸어요.`:'한 번도 안 틀렸어요.'}`:esc(wz.msg||'')}</p><div class="row">${wz.o.map((o,k)=>o.u?'':`<button data-c="${k}">${esc(o.x)}</button>`).join('')}</div>`}
+else{const C=cloze(t,s),R=wz.c;let k=0;full=!!R&&R.every(x=>x[1]);
+body=`<p class="note">${s==2?'토씨와 말끝만 채우세요.':'빠진 낱말을 채우세요.'}</p><div class="cz">${C.map(([a,b,e])=>{if(!b)return esc(a);const i=k++,q=R&&R[i];return esc(a)+(R?(q[1]?`<span class="yes">${esc(b)}</span>`:`<span class="no">${esc(q[0])||'빈칸'}</span> <span class="yes">${esc(b)}</span>`):`<input id="z${i}" aria-label="빈칸 ${i+1}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:${b.length*20+20}px">`)+esc(e)}).join(' ')}</div>${R?`<p role="status"><b>${full?'모두 맞았어요.':`${R.length}칸 중 ${R.filter(x=>x[1]).length}칸 맞았어요.`}</b></p>`:''}`}
+app.innerHTML=head(t,bk)+body+`<div class="row" style="margin-top:18px">${full?`<button class="p" id="up">${s+1}단계로</button><button id="ag">한 번 더</button>`:s==1?'':wz.c?'<button class="p" id="ag">다시 하기</button>':'<button class="p" id="ck">채점하기</button>'}</div>`;
+end();
+if($('#up'))$('#up').onclick=()=>{setS(s+1);draw()};if($('#ag'))$('#ag').onclick=()=>{setS(s);draw()};
+app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const P=order(t),o=wz.o[+b.dataset.c];if(o.x==P[wz.n]){o.u=1;wz.n++;wz.msg='';if(wz.n==P.length)done()}else{wz.miss++;wz.msg=`"${o.x}"은(는) 아직이에요. 다른 낱말을 찾아보세요.`}write();($('#up')||$('[data-c]'))?.focus({preventScroll:true})});
+if($('#ck')){const I=[...app.querySelectorAll('.cz input')],go2=()=>{const A=cloze(t,s).filter(x=>x[1]).map(x=>x[1]);wz.c=I.map((x,i)=>[x.value.trim(),letters(x.value)==letters(A[i])]);if(wz.c.every(x=>x[1]))done();write();($('#up')||$('#ag')).focus({preventScroll:true})};
+$('#ck').onclick=go2;I.forEach((x,i)=>x.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();I[i+1]?I[i+1].focus():go2()}})}};
+const head=(t,bk)=>`${bk}<div class="qh"><span>${wz.i+1} / ${wz.L.length}</span><div class="bar"><div style="width:${(wz.i+(wz.s-1)/4)/wz.L.length*100}%"></div></div></div><h2>${esc(t[0])}</h2><div class="sg" role="group" aria-label="단계">${STG.map((n,i)=>`<button data-s4="${i+1}" aria-pressed="${wz.s==i+1}">${i+1}단계<small>${n}</small></button>`).join('')}</div>`;
+const begin=(L,all)=>{const d=getd(),k=d&&L.find(t=>t.id==d.id);if(k)L=[k,...L.filter(t=>t!=k)];wz={L,i:0,h:0,used:0,r:null,x:'',good:0,all};setS(k||all?4:first(L[0]));if(k)wz.x=String(d.x||'');go('write')};
 const when=ms=>ms<=0?'지금':ms<36e5?Math.ceil(ms/6e4)+'분 뒤':ms<DAY?Math.ceil(ms/36e5)+'시간 뒤':Math.round(ms/DAY)+'일 뒤';
-const write=()=>{const bk='<button id="bk">용어 목록으로</button>',end=()=>{$('#bk').onclick=()=>{wz=null;go('terms')}};
+const write=()=>{const bk='<button id="bk">용어 목록으로</button>',end=()=>{app.querySelectorAll('[data-s4]').forEach(b=>b.onclick=()=>{setS(+b.dataset.s4);draw()});$('#bk').onclick=()=>{wz=null;go('terms')}};
 if(!wz||wz.i>=wz.L.length){const R=due(),nt=TS.filter(t=>W(t.id).f==day()).length,N=fresh4(4-nt),L=[...R,...N],more=fresh4(4),wait=TS.filter(t=>W(t.id).f&&W(t.id).d>Date.now()).sort((a,b)=>W(a.id).d-W(b.id).d);
-app.innerHTML=`${bk}${wz?`<p class="score">${wz.L.length}개 중 ${wz.good}개</p><p>토씨까지 똑같이 쓴 용어예요.</p>`:'<h2 style="margin:16px 0 8px">안 보고 뜻 쓰기</h2><p>용어만 보고 뜻을 쓰면 틀린 글자와 토씨를 표시해 줍니다.</p>'}
-<div class="row" style="margin:20px 0">${L.length?`<button class="p" id="st">지금 쓰기 (복습 ${R.length}개, 새 용어 ${N.length}개)</button>`:''}${!N.length&&more.length?`<button id="mo">새 용어 ${more.length}개 더</button>`:''}<button id="aw">19개 모두 쓰기</button></div>
-${wait.length?`<h3>다음 복습</h3>${wait.map(t=>`<div class="tr" style="display:flex;justify-content:space-between;gap:12px"><b>${esc(t[0])}</b><span class="note">${when(W(t.id).d-Date.now())}</span></div>`).join('')}`:''}<p class="note" style="margin-top:20px">틀리면 바로 복습에 들어가고, 처음 맞히면 10분 뒤, 그다음부터는 1일, 3일, 7일, 14일 뒤에 다시 나와요. 앱을 열어야 확인할 수 있고 알림은 오지 않아요.</p>`;
-end();if(L.length)$('#st').onclick=()=>begin(L);if(!N.length&&more.length)$('#mo').onclick=()=>begin(more);$('#aw').onclick=()=>begin(mix(TS));return}
-const t=wz.L[wz.i],q=wz.r,ws=t[1].split(' ');
-app.innerHTML=`${bk}<div class="qh"><span>${wz.i+1} / ${wz.L.length}</span><div class="bar"><div style="width:${(wz.i+(q?1:0))/wz.L.length*100}%"></div></div></div><h2>${esc(t[0])}</h2>`+(q?
+app.innerHTML=`${bk}${wz?`<p class="score">${wz.L.length}개 중 ${wz.good}개</p><p>토씨까지 똑같이 쓴 용어예요.</p>`:'<h2 style="margin:16px 0 8px">단계별 받아쓰기</h2><p>순서 맞추기, 토씨 채우기, 낱말 채우기, 전부 쓰기의 4단계로 외웁니다. 새 용어는 1단계부터, 복습은 4단계부터 시작해요.</p>'}
+<div class="row" style="margin:20px 0">${L.length?`<button class="p" id="st">지금 쓰기 (복습 ${R.length}개, 새 용어 ${N.length}개)</button>`:''}${!N.length&&more.length?`<button id="mo">새 용어 ${more.length}개 더</button>`:''}<button id="aw">19개 모두 안 보고 쓰기</button></div>
+${wait.length?`<h3>다음 복습</h3>${wait.map(t=>`<div class="tr" style="display:flex;justify-content:space-between;gap:12px"><b>${esc(t[0])}</b><span class="note">${when(W(t.id).d-Date.now())}</span></div>`).join('')}`:''}<p class="note" style="margin-top:20px">4단계에서 틀리면 바로 복습에 들어가고, 처음 맞히면 10분 뒤, 그다음부터는 1일, 3일, 7일, 14일 뒤에 다시 나와요. 앱을 열어야 확인할 수 있고 알림은 오지 않아요.</p>`;
+end();if(L.length)$('#st').onclick=()=>begin(L);if(!N.length&&more.length)$('#mo').onclick=()=>begin(more);$('#aw').onclick=()=>begin(mix(TS),1);return}
+const t=wz.L[wz.i],q=wz.r,ws=t[1].split(' ');if(wz.s<4)return step(t,bk,end);
+app.innerHTML=head(t,bk)+(q?
 `<div role="status"><p style="margin:12px 0"><b>${q.ok?(wz.used?'힌트를 보고 맞았어요. 이번엔 안 보고 써 보세요.':'토씨까지 똑같아요.'):`${q.pc}% 맞았어요.`}</b></p>${q.ok?`<p class="df">${esc(t[1])}</p>`:`<h3>내가 쓴 글${q.mine.includes('<del>')?' (붉은 글자를 빼세요)':''}</h3><p class="df">${q.mine||'비어 있음'}</p><h3>정답${q.ans.includes('<ins>')?' (파란 글자가 빠졌어요)':''}</h3><p class="df">${q.ans}</p>`}</div><div class="row" style="margin-top:22px">${q.ok&&!wz.used?'':'<button class="p" id="ag">다시 쓰기</button>'}<button id="nx"${q.ok&&!wz.used?' class="p"':''}>${wz.i+1<wz.L.length?'다음 용어':'마치기'}</button></div>`
 :`<label class="note" for="wt">뜻을 그대로 써 보세요. 띄어쓰기와 문장부호는 채점하지 않아요.</label><textarea id="wt" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>${wz.h?`<div class="hint">${wz.h==1?ws.map(w=>esc(w[0])+'○'.repeat(Math.max(0,norm(w).filter(c=>!skip(c)).length-1))).join(' '):esc(ws.join(' / '))}</div>`:''}<div class="row" style="margin-top:12px"><button class="p" id="ck">채점하기</button><button id="hi">${['첫 글자 힌트','끊어서 보기','힌트 가리기'][wz.h]}</button></div>`);
 end();
-if(q){$('#nx').onclick=()=>{Object.assign(wz,{i:wz.i+1,h:0,used:0,r:null,x:''});draw()};if($('#ag'))$('#ag').onclick=()=>{Object.assign(wz,{h:0,used:0,r:null,x:''});write();$('#wt').focus()}}
+if(q){$('#nx').onclick=()=>{wz.i++;const n=wz.L[wz.i];setS(!n||wz.all?4:first(n));draw()};if($('#ag'))$('#ag').onclick=()=>{setS(4);write();$('#wt').focus()}}
 else{const x=$('#wt');x.value=wz.x;x.oninput=()=>{wz.x=x.value;draft({id:t.id,x:x.value})};
 $('#hi').onclick=()=>{wz.h=(wz.h+1)%3;if(wz.h)wz.used=1;write();$('#hi').focus({preventScroll:true})};
 $('#ck').onclick=()=>{if(!x.value.trim()){x.focus();return}wz.r=diff(x.value,t[1]);draft();const o=W(t.id),clean=wz.r.ok&&!wz.used,wait=(o.d||0)>Date.now(),was=o.w||0,f=o.f||day();
@@ -324,7 +349,7 @@ write();scrollTo(0,$('#top').offsetHeight)}}};
 const known=id=>by[id]||TS.some(t=>t.id==id);
 const trow=t=>`<div class="tr"><button class="tt" data-t="${t.id}" aria-expanded="${seen.has(t.id)}">${esc(t[0])}<span>${seen.has(t.id)?'가리기':'뜻 보기'}</span></button>${seen.has(t.id)?`<p>${esc(t[1])}</p>`:''}<div class="row"><button data-k="${t.id}" aria-pressed="${S(t.id)==2}">외웠어요</button><button data-w="${t.id}">쓰기</button>${t[2].map(n=>`<button data-q="j${n}">전공 ${n}</button>`).join('')}</div></div>`;
 const terms=()=>{back='terms';const n=TS.filter(t=>S(t.id)==2).length,all=TS.every(t=>seen.has(t.id));
-app.innerHTML=`<p class="note">뜻을 먼저 말해 본 뒤 용어를 눌러 확인하세요. 19개 중 ${n}개를 외웠어요.</p><div class="row" style="margin-top:12px"><button class="p" id="qs">퀴즈 풀기</button><button class="p" id="wr">받아쓰기</button></div><div class="tb row"><button id="al">${all?'뜻 모두 가리기':'뜻 모두 보기'}</button><button id="lf" aria-pressed="${left}">못 외운 것만</button></div>`+(T.map(g=>{const L=g[1].filter(t=>!left||S(t.id)!=2);return L.length?`<h3>${g[0]}</h3>${L.map(trow).join('')}`:''}).join('')||'<p class="empty">19개를 모두 외웠어요.</p>')+`<h3>헷갈리기 쉬운 짝</h3>${PAIR.map(p=>`<details><summary>${p[0]}</summary><p>${p[1]}</p></details>`).join('')}`;
+app.innerHTML=`<p class="note">뜻을 먼저 말해 본 뒤 용어를 눌러 확인하세요. 19개 중 ${n}개를 외웠어요.</p><div class="row" style="margin-top:12px"><button class="p" id="qs">퀴즈 풀기</button><button class="p" id="wr">단계별 받아쓰기</button></div><div class="tb row"><button id="al">${all?'뜻 모두 가리기':'뜻 모두 보기'}</button><button id="lf" aria-pressed="${left}">못 외운 것만</button></div>`+(T.map(g=>{const L=g[1].filter(t=>!left||S(t.id)!=2);return L.length?`<h3>${g[0]}</h3>${L.map(trow).join('')}`:''}).join('')||'<p class="empty">19개를 모두 외웠어요.</p>')+`<h3>헷갈리기 쉬운 짝</h3>${PAIR.map(p=>`<details><summary>${p[0]}</summary><p>${p[1]}</p></details>`).join('')}`;
 const keep=s=>{terms();$(s)?.focus({preventScroll:true})};
 $('#wr').onclick=()=>go('write');app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>begin([TS.find(t=>t.id==b.dataset.w)]));$('#qs').onclick=()=>go('quiz');$('#al').onclick=()=>{TS.forEach(t=>all?seen.delete(t.id):seen.add(t.id));keep('#al')};$('#lf').onclick=()=>{left=!left;keep('#lf')};
 app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=b.dataset.t;seen.has(i)?seen.delete(i):seen.add(i);keep(`[data-t=${i}]`)});
