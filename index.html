@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>특수교육과 면접 연습</title>
-<meta name="claude:search" content="Korean interview practice app for a special education department: 20 major questions and 10 current-affairs questions with model answers, outlines and follow-up questions. A person hides answers, times themselves, rewrites answers in their own words, marks progress memorises 19 key terms by hiding their meanings, takes a ten-question multiple-choice quiz on them, and runs a random mock interview. Tactile-paving yellow with braille question numbers. Also: flashcards, 면접 예상문제, 모의면접.">
+<meta name="claude:search" content="Korean interview practice app for a special education department: 20 major questions and 10 current-affairs questions with model answers, outlines and follow-up questions. A person hides answers, times themselves, rewrites answers in their own words, marks progress memorises 19 key terms by hiding their meanings, takes a ten-question multiple-choice quiz on them, writes definitions from memory with letter-by-letter marking and spaced review, and runs a random mock interview. Tactile-paving yellow with braille question numbers. Also: flashcards, 면접 예상문제, 모의면접.">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#ffd21f"><meta name="apple-mobile-web-app-title" content="면접 연습">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
@@ -61,6 +61,8 @@ details{border-bottom:1px solid var(--line);padding:10px 0}summary{font-weight:6
 .op{display:grid;gap:10px;margin:18px 0}.op button{text-align:start;padding:12px 16px;line-height:1.5;font-weight:600}
 .op button:disabled{cursor:default;color:var(--ink);opacity:1}.op .good{background:light-dark(#dff3e2,#1f4029);border-color:light-dark(#2b7a3d,#7fd694)}.op .bad{background:light-dark(#fde4e1,#4a2320);border-color:light-dark(#b3261e,#ff9c92)}
 .score{font-size:52px;font-weight:800;line-height:1.1;margin:10px 0}#fb{margin-bottom:18px}
+#wt{min-height:170px}.df{line-height:1.9;font-size:18px}.df del{background:light-dark(#fde4e1,#5a2622);color:light-dark(#a11b14,#ffb4ac)}.df ins{background:light-dark(#d9e4ff,#2a3f86);color:light-dark(#12309c,#dbe4ff);font-weight:800;text-underline-offset:4px}
+.hint{background:var(--soft);border-radius:10px;padding:10px 14px;margin:12px 0}
 </style>
 <main class="w" id="app"></main>
 <script>
@@ -290,16 +292,45 @@ else{const x=L[i],a=qz.a;app.innerHTML=`<button id="bk">용어 목록으로</but
 app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{qz.a=b.dataset.o;if(qz.a!=x.t.id)w.push(x);quiz();$('#nx').focus({preventScroll:true});$('#nx').scrollIntoView({block:'nearest'})});
 if(a)$('#nx').onclick=()=>{qz.i++;qz.a=null;draw()}}
 $('#bk').onclick=()=>{if(qz.i>=qz.L.length)qz=null;go('terms')}};
+const DAY=864e5,GAP=[0,DAY,3*DAY,7*DAY,14*DAY],day=()=>new Date().toLocaleDateString('sv'),W=id=>st[id]||{};
+let wz=null;const DK='sped-draft-v1',draft=o=>{try{o?localStorage.setItem(DK,JSON.stringify(o)):localStorage.removeItem(DK)}catch(e){}},getd=()=>{try{return JSON.parse(localStorage.getItem(DK))}catch(e){}};
+const due=()=>TS.filter(t=>W(t.id).f&&(W(t.id).d||0)<=Date.now()),fresh4=n=>TS.filter(t=>!W(t.id).f).slice(0,Math.max(0,n));
+const norm=s=>[...s.normalize('NFC')],skip=c=>/[\s.,·:'"()]/.test(c);
+// 두 글을 글자 단위로 비교해 빠진 글자와 더 쓴 글자를 찾는다 (띄어쓰기와 문장부호 제외)
+const diff=(mine,ans)=>{const A=norm(mine),B=norm(ans),a=A.map((c,i)=>i).filter(i=>!skip(A[i])),b=B.map((c,i)=>i).filter(i=>!skip(B[i])),n=a.length,m=b.length,eq=(i,j)=>A[a[i]].toLowerCase()==B[b[j]].toLowerCase(),L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=eq(i,j)?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+const x=new Set(a),y=new Set(b);let i=0,j=0;while(i<n&&j<m){if(eq(i,j)&&L[i][j]==L[i+1][j+1]+1){x.delete(a[i++]);y.delete(b[j++])}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+const out=(C,s,t)=>{let o='',on=false;C.forEach((c,k)=>{const f=s.has(k);if(f!=on){o+=f?`<${t}>`:`</${t}>`;on=f}o+=esc(c)});return o+(on?`</${t}>`:'')};
+return{ok:!x.size&&!y.size,pc:Math.floor(200*L[0][0]/((n+m)||1)),mine:out(A,x,'del'),ans:out(B,y,'ins')}};
+const begin=L=>{const d=getd(),k=d&&L.find(t=>t.id==d.id);if(k)L=[k,...L.filter(t=>t!=k)];wz={L,i:0,h:0,used:0,r:null,x:k?String(d.x||''):'',good:0};go('write')};
+const when=ms=>ms<=0?'지금':ms<36e5?Math.ceil(ms/6e4)+'분 뒤':ms<DAY?Math.ceil(ms/36e5)+'시간 뒤':Math.round(ms/DAY)+'일 뒤';
+const write=()=>{const bk='<button id="bk">용어 목록으로</button>',end=()=>{$('#bk').onclick=()=>{wz=null;go('terms')}};
+if(!wz||wz.i>=wz.L.length){const R=due(),nt=TS.filter(t=>W(t.id).f==day()).length,N=fresh4(4-nt),L=[...R,...N],more=fresh4(4),wait=TS.filter(t=>W(t.id).f&&W(t.id).d>Date.now()).sort((a,b)=>W(a.id).d-W(b.id).d);
+app.innerHTML=`${bk}${wz?`<p class="score">${wz.L.length}개 중 ${wz.good}개</p><p>토씨까지 똑같이 쓴 용어예요.</p>`:'<h2 style="margin:16px 0 8px">안 보고 뜻 쓰기</h2><p>용어만 보고 뜻을 쓰면 틀린 글자와 토씨를 표시해 줍니다.</p>'}
+<div class="row" style="margin:20px 0">${L.length?`<button class="p" id="st">지금 쓰기 (복습 ${R.length}개, 새 용어 ${N.length}개)</button>`:''}${!N.length&&more.length?`<button id="mo">새 용어 ${more.length}개 더</button>`:''}<button id="aw">19개 모두 쓰기</button></div>
+${wait.length?`<h3>다음 복습</h3>${wait.map(t=>`<div class="tr" style="display:flex;justify-content:space-between;gap:12px"><b>${esc(t[0])}</b><span class="note">${when(W(t.id).d-Date.now())}</span></div>`).join('')}`:''}<p class="note" style="margin-top:20px">틀리면 바로 복습에 들어가고, 처음 맞히면 10분 뒤, 그다음부터는 1일, 3일, 7일, 14일 뒤에 다시 나와요. 앱을 열어야 확인할 수 있고 알림은 오지 않아요.</p>`;
+end();if(L.length)$('#st').onclick=()=>begin(L);if(!N.length&&more.length)$('#mo').onclick=()=>begin(more);$('#aw').onclick=()=>begin(mix(TS));return}
+const t=wz.L[wz.i],q=wz.r,ws=t[1].split(' ');
+app.innerHTML=`${bk}<div class="qh"><span>${wz.i+1} / ${wz.L.length}</span><div class="bar"><div style="width:${(wz.i+(q?1:0))/wz.L.length*100}%"></div></div></div><h2>${esc(t[0])}</h2>`+(q?
+`<div role="status"><p style="margin:12px 0"><b>${q.ok?(wz.used?'힌트를 보고 맞았어요. 이번엔 안 보고 써 보세요.':'토씨까지 똑같아요.'):`${q.pc}% 맞았어요.`}</b></p>${q.ok?`<p class="df">${esc(t[1])}</p>`:`<h3>내가 쓴 글${q.mine.includes('<del>')?' (붉은 글자를 빼세요)':''}</h3><p class="df">${q.mine||'비어 있음'}</p><h3>정답${q.ans.includes('<ins>')?' (파란 글자가 빠졌어요)':''}</h3><p class="df">${q.ans}</p>`}</div><div class="row" style="margin-top:22px">${q.ok&&!wz.used?'':'<button class="p" id="ag">다시 쓰기</button>'}<button id="nx"${q.ok&&!wz.used?' class="p"':''}>${wz.i+1<wz.L.length?'다음 용어':'마치기'}</button></div>`
+:`<label class="note" for="wt">뜻을 그대로 써 보세요. 띄어쓰기와 문장부호는 채점하지 않아요.</label><textarea id="wt" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>${wz.h?`<div class="hint">${wz.h==1?ws.map(w=>esc(w[0])+'○'.repeat(Math.max(0,norm(w).filter(c=>!skip(c)).length-1))).join(' '):esc(ws.join(' / '))}</div>`:''}<div class="row" style="margin-top:12px"><button class="p" id="ck">채점하기</button><button id="hi">${['첫 글자 힌트','끊어서 보기','힌트 가리기'][wz.h]}</button></div>`);
+end();
+if(q){$('#nx').onclick=()=>{Object.assign(wz,{i:wz.i+1,h:0,used:0,r:null,x:''});draw()};if($('#ag'))$('#ag').onclick=()=>{Object.assign(wz,{h:0,used:0,r:null,x:''});write();$('#wt').focus()}}
+else{const x=$('#wt');x.value=wz.x;x.oninput=()=>{wz.x=x.value;draft({id:t.id,x:x.value})};
+$('#hi').onclick=()=>{wz.h=(wz.h+1)%3;if(wz.h)wz.used=1;write();$('#hi').focus({preventScroll:true})};
+$('#ck').onclick=()=>{if(!x.value.trim()){x.focus();return}wz.r=diff(x.value,t[1]);draft();const o=W(t.id),clean=wz.r.ok&&!wz.used,wait=(o.d||0)>Date.now(),was=o.w||0,f=o.f||day();
+if(!clean)put(t.id,{f,w:0,d:Date.now()});else{if(!wz.L[wz.i].done||wz.L[wz.i].done!=wz){wz.good++;wz.L[wz.i].done=wz}if(!was)put(t.id,{f,w:1,d:Date.now()+6e5});else if(!wait)put(t.id,{f,w:Math.min(5,was+1),d:Date.now()+GAP[Math.min(4,was)]})}
+write();scrollTo(0,$('#top').offsetHeight)}}};
 const known=id=>by[id]||TS.some(t=>t.id==id);
-const trow=t=>`<div class="tr"><button class="tt" data-t="${t.id}" aria-expanded="${seen.has(t.id)}">${esc(t[0])}<span>${seen.has(t.id)?'가리기':'뜻 보기'}</span></button>${seen.has(t.id)?`<p>${esc(t[1])}</p>`:''}<div class="row"><button data-k="${t.id}" aria-pressed="${S(t.id)==2}">외웠어요</button>${t[2].map(n=>`<button data-q="j${n}">전공 ${n}</button>`).join('')}</div></div>`;
+const trow=t=>`<div class="tr"><button class="tt" data-t="${t.id}" aria-expanded="${seen.has(t.id)}">${esc(t[0])}<span>${seen.has(t.id)?'가리기':'뜻 보기'}</span></button>${seen.has(t.id)?`<p>${esc(t[1])}</p>`:''}<div class="row"><button data-k="${t.id}" aria-pressed="${S(t.id)==2}">외웠어요</button><button data-w="${t.id}">쓰기</button>${t[2].map(n=>`<button data-q="j${n}">전공 ${n}</button>`).join('')}</div></div>`;
 const terms=()=>{back='terms';const n=TS.filter(t=>S(t.id)==2).length,all=TS.every(t=>seen.has(t.id));
-app.innerHTML=`<p class="note">뜻을 먼저 말해 본 뒤 용어를 눌러 확인하세요. 19개 중 ${n}개를 외웠어요.</p><div class="tb row"><button class="p" id="qs">퀴즈 풀기</button><button id="al">${all?'뜻 모두 가리기':'뜻 모두 보기'}</button><button id="lf" aria-pressed="${left}">못 외운 것만</button></div>`+(T.map(g=>{const L=g[1].filter(t=>!left||S(t.id)!=2);return L.length?`<h3>${g[0]}</h3>${L.map(trow).join('')}`:''}).join('')||'<p class="empty">19개를 모두 외웠어요.</p>')+`<h3>헷갈리기 쉬운 짝</h3>${PAIR.map(p=>`<details><summary>${p[0]}</summary><p>${p[1]}</p></details>`).join('')}`;
+app.innerHTML=`<p class="note">뜻을 먼저 말해 본 뒤 용어를 눌러 확인하세요. 19개 중 ${n}개를 외웠어요.</p><div class="row" style="margin-top:12px"><button class="p" id="qs">퀴즈 풀기</button><button class="p" id="wr">받아쓰기</button></div><div class="tb row"><button id="al">${all?'뜻 모두 가리기':'뜻 모두 보기'}</button><button id="lf" aria-pressed="${left}">못 외운 것만</button></div>`+(T.map(g=>{const L=g[1].filter(t=>!left||S(t.id)!=2);return L.length?`<h3>${g[0]}</h3>${L.map(trow).join('')}`:''}).join('')||'<p class="empty">19개를 모두 외웠어요.</p>')+`<h3>헷갈리기 쉬운 짝</h3>${PAIR.map(p=>`<details><summary>${p[0]}</summary><p>${p[1]}</p></details>`).join('')}`;
 const keep=s=>{terms();$(s)?.focus({preventScroll:true})};
-$('#qs').onclick=()=>go('quiz');$('#al').onclick=()=>{TS.forEach(t=>all?seen.delete(t.id):seen.add(t.id));keep('#al')};$('#lf').onclick=()=>{left=!left;keep('#lf')};
+$('#wr').onclick=()=>go('write');app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>begin([TS.find(t=>t.id==b.dataset.w)]));$('#qs').onclick=()=>go('quiz');$('#al').onclick=()=>{TS.forEach(t=>all?seen.delete(t.id):seen.add(t.id));keep('#al')};$('#lf').onclick=()=>{left=!left;keep('#lf')};
 app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=b.dataset.t;seen.has(i)?seen.delete(i):seen.add(i);keep(`[data-t=${i}]`)});
 app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=b.dataset.k;put(i,{s:S(i)==2?0:2});keep(`[data-k=${i}]`)})};
-const cur=()=>{const h=location.hash.slice(1);return by[h]||['major','general','terms','quiz','review','mock'].includes(h)?h:'major'};
-const draw=()=>{stop();const v=cur();by[v]?show(v):v=='mock'?mock():v=='quiz'?quiz():v=='terms'?terms():home(v);const on=by[v]?back:v=='quiz'?'terms':v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go==on));prog();const y=$('nav').offsetTop;if(by[v])scrollTo(0,$('#top').offsetHeight);else scrollTo(0,0)};
+const cur=()=>{const h=location.hash.slice(1);return by[h]||['major','general','terms','quiz','write','review','mock'].includes(h)?h:'major'};
+const draw=()=>{stop();const v=cur();by[v]?show(v):v=='mock'?mock():v=='quiz'?quiz():v=='write'?write():v=='terms'?terms():home(v);const on=by[v]?back:v=='quiz'||v=='write'?'terms':v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go==on));prog();const y=$('nav').offsetTop;if(by[v])scrollTo(0,$('#top').offsetHeight);else scrollTo(0,0)};
 const go=v=>{if(cur()==v&&location.hash)draw();else location.hash=v};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{find='';go(b.dataset.go)});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)go(b.dataset.q)});
