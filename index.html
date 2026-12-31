@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>특수교육과 면접 연습</title>
-<meta name="claude:search" content="Korean interview practice app for a special education department: 20 major questions and 10 current-affairs questions with model answers, outlines and follow-up questions. A person hides answers, times themselves, rewrites answers in their own words, marks progress memorises 19 key terms by hiding their meanings, and runs a random mock interview. Tactile-paving yellow with braille question numbers. Also: flashcards, 면접 예상문제, 모의면접.">
+<meta name="claude:search" content="Korean interview practice app for a special education department: 20 major questions and 10 current-affairs questions with model answers, outlines and follow-up questions. A person hides answers, times themselves, rewrites answers in their own words, marks progress memorises 19 key terms by hiding their meanings, takes a ten-question multiple-choice quiz on them, and runs a random mock interview. Tactile-paving yellow with braille question numbers. Also: flashcards, 면접 예상문제, 모의면접.">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#ffd21f"><meta name="apple-mobile-web-app-title" content="면접 연습">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
@@ -54,10 +54,13 @@ textarea{width:100%;min-height:300px;font-size:17px;line-height:1.7;border:1.5px
 details{border-bottom:1px solid var(--line);padding:10px 0}summary{font-weight:600;cursor:pointer;min-height:32px}
 .pn{display:flex;justify-content:space-between;gap:8px;margin-top:30px}
 .mq{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:12px}
-.tb{position:sticky;top:53px;background:var(--bg);padding:10px 0;z-index:1}
+.tb button{padding-inline:11px;font-size:15px}.tb{position:sticky;top:53px;background:var(--bg);padding:10px 0;z-index:1}
 .tr{border-bottom:1px solid var(--line);padding:6px 0 12px}
 .tr .tt{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;background:none;padding:6px 0;text-align:start;font-size:18px;font-weight:800}
 .tt span{font-size:14px;color:var(--blue);font-weight:600;white-space:nowrap}.tr p{margin-bottom:10px}.tr .row button{font-size:14px;padding:4px 12px}
+.op{display:grid;gap:10px;margin:18px 0}.op button{text-align:start;padding:12px 16px;line-height:1.5;font-weight:600}
+.op button:disabled{cursor:default;color:var(--ink);opacity:1}.op .good{background:light-dark(#dff3e2,#1f4029);border-color:light-dark(#2b7a3d,#7fd694)}.op .bad{background:light-dark(#fde4e1,#4a2320);border-color:light-dark(#b3261e,#ff9c92)}
+.score{font-size:52px;font-weight:800;line-height:1.1;margin:10px 0}#fb{margin-bottom:18px}
 </style>
 <main class="w" id="app"></main>
 <script>
@@ -260,16 +263,43 @@ const mock=()=>{pick=pick||[rnd('시사교양'),rnd('전공')];
 app.innerHTML=`<p class="note" style="margin-bottom:4px">시사교양 1문제와 전공 1문제를 무작위로 뽑았습니다. 소리 내어 답한 뒤 확인하세요.</p>${timer}`+pick.map(id=>{const q=by[id];return `<section class="mq"><div class="qh">${br(q.n)}<span>${q.c} ${q.n}</span></div><h2>${esc(q.q)}</h2><details><summary>답변 확인</summary><div class="ans">${paras(A(id))}</div><h3>이어서 나올 수 있는 질문</h3>${follow(q)}</details><div class="row" style="margin-top:12px"><button data-r="${id}" aria-pressed="${S(id)==1}">더 연습에 담기</button></div></section>`}).join('')+`<button class="p" id="nw">새로 뽑기</button>`;
 bindTimer();$('#nw').onclick=()=>{const n=[rnd('시사교양'),rnd('전공')];pick=n;draw()};
 app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const id=b.dataset.r;put(id,{s:S(id)==1?0:1});b.setAttribute('aria-pressed',S(id)==1)})};
+const SIT=[
+["휠체어를 타는 학생이 학교에 올 수 있도록 교육청이 통학을 지원합니다. 이것은 무엇에 해당합니까?",2,[18,9,4]],
+["새 학기에 보호자와 교사들이 모여 한 학생의 현재 수준, 목표, 평가계획을 정해 문서로 작성합니다. 이 문서는 무엇입니까?",3,[5,13,8]],
+["고등학교 3학년 학생이 버스로 출근해 실제 편의점에서 일하는 연습을 합니다. 어떤 교육입니까?",4,[12,10,16]],
+["더 많은 지원이 있으면 일반학급에서 잘 배울 수 있는 학생이므로, 특수학교보다 일반학급 배치를 먼저 검토합니다. 어떤 원리입니까?",6,[12,16,15]],
+["교사가 수업을 계획할 때부터 글, 그림, 영상을 모두 준비하고, 모든 학생이 발표 방법을 고르게 합니다. 무엇을 적용한 것입니까?",8,[9,10,17]],
+["정해진 수업 자료 가운데, 읽기가 어려운 한 학생의 것만 쉬운 글로 바꿔 줍니다. 무엇입니까?",9,[8,6,13]],
+["통합학급에서 일반교사와 특수교사가 수업을 함께 계획하고, 가르치고, 평가합니다. 무엇입니까?",10,[9,8,13]],
+["손을 쓰기 어려운 학생이 요리 수업에서 스위치를 눌러 믹서를 켜는 역할을 맡습니다. 어떤 원리입니까?",12,[10,15,6]],
+["전교생에게 약속을 가르치고, 어려움이 남은 학생에게는 소집단 지도와 개별 지원을 더합니다. 어떤 접근입니까?",13,[5,10,8]],
+["소리를 지르면 과제를 하지 않게 되는 일이 반복되는 것을 관찰해, 이유가 '회피'임을 알아냈습니다. 무엇을 파악한 것입니까?",14,[12,19,6]],
+["과제가 어려우면 소리를 지르던 학생에게, 대신 '도와주세요' 카드를 들도록 가르칩니다. 카드를 드는 행동은 무엇입니까?",15,[12,9,6]],
+["시각장애 학생에게 화면낭독 프로그램을 제공하고 사용법도 가르칩니다. 무엇에 해당합니까?",16,[17,15,10]],
+["말로 표현하기 어려운 학생이 그림카드를 건네 간식을 요청합니다. 무엇을 활용한 것입니까?",17,[12,18,14]]
+];
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},tm=n=>TS[n-1];
+let qz=null;
+const ask=(t,kind)=>{const o=mix(TS.filter(x=>x!=t)).slice(0,3);return kind?{t,l:'뜻 고르기',q:`"${t[0]}"의 뜻으로 알맞은 것은?`,o:mix([t,...o]).map(x=>[x.id,x[1]])}:{t,l:'용어 고르기',q:t[1],o:mix([t,...o]).map(x=>[x.id,x[0]])}};
+const deal=()=>{const s=mix(SIT).slice(0,4).map(x=>({t:tm(x[1]),l:'상황 보고 고르기',q:x[0],o:mix([x[1],...x[2]]).map(n=>[tm(n).id,tm(n)[0]])})),used=s.map(x=>x.t),rest=mix(TS.filter(t=>!used.includes(t))).slice(0,6).map((t,i)=>ask(t,i%2));qz={L:mix([...s,...rest]),i:0,w:[],a:null}};
+const quiz=()=>{if(!qz)deal();const {L,i,w}=qz;
+if(i>=L.length){const bad=w.map(x=>x.t);app.innerHTML=`<button id="bk">용어 목록으로</button><p class="score">${L.length}문제 중 ${L.length-w.length}개</p><p>${w.length?'틀린 용어를 다시 읽고 한 번 더 풀어 보세요.':'모두 맞혔어요.'}</p>${w.length?`<h3>틀린 용어</h3>`+bad.map(t=>`<div class="tr"><b>${esc(t[0])}</b><p>${esc(t[1])}</p></div>`).join(''):''}<div class="row" style="margin-top:22px">${w.length?'<button class="p" id="re">틀린 문제만 다시</button>':''}<button id="nq">새 퀴즈 10문제</button></div>`;
+if(w.length)$('#re').onclick=()=>{qz={L:mix(w).map(x=>({...x,o:mix(x.o)})),i:0,w:[],a:null};draw()};
+$('#nq').onclick=()=>{deal();draw()}}
+else{const x=L[i],a=qz.a;app.innerHTML=`<button id="bk">용어 목록으로</button><div class="qh"><span>${i+1} / ${L.length}</span><div class="bar"><div style="width:${(i+(a?1:0))/L.length*100}%"></div></div></div><p class="note">${x.l}</p><h2>${esc(x.q)}</h2><div class="op">${x.o.map(o=>`<button data-o="${o[0]}"${a?' disabled':''} class="${a&&o[0]==x.t.id?'good':a==o[0]?'bad':''}">${esc(o[1])}${a&&o[0]==x.t.id?' (정답)':a==o[0]?' (내 선택)':''}</button>`).join('')}</div><div id="fb" role="status">${a?`<p><b>${a==x.t.id?'맞았어요.':'아쉬워요.'}</b> ${esc(x.t[0])}: ${esc(x.t[1])}</p>`:''}</div>${a?`<button class="p" id="nx">${i+1<L.length?'다음 문제':'결과 보기'}</button>`:''}`;
+app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{qz.a=b.dataset.o;if(qz.a!=x.t.id)w.push(x);quiz();$('#nx').focus({preventScroll:true});$('#nx').scrollIntoView({block:'nearest'})});
+if(a)$('#nx').onclick=()=>{qz.i++;qz.a=null;draw()}}
+$('#bk').onclick=()=>{if(qz.i>=qz.L.length)qz=null;go('terms')}};
 const known=id=>by[id]||TS.some(t=>t.id==id);
 const trow=t=>`<div class="tr"><button class="tt" data-t="${t.id}" aria-expanded="${seen.has(t.id)}">${esc(t[0])}<span>${seen.has(t.id)?'가리기':'뜻 보기'}</span></button>${seen.has(t.id)?`<p>${esc(t[1])}</p>`:''}<div class="row"><button data-k="${t.id}" aria-pressed="${S(t.id)==2}">외웠어요</button>${t[2].map(n=>`<button data-q="j${n}">전공 ${n}</button>`).join('')}</div></div>`;
 const terms=()=>{back='terms';const n=TS.filter(t=>S(t.id)==2).length,all=TS.every(t=>seen.has(t.id));
-app.innerHTML=`<p class="note">뜻을 먼저 말해 본 뒤 용어를 눌러 확인하세요. 19개 중 ${n}개를 외웠어요.</p><div class="tb row"><button id="al">${all?'뜻 모두 가리기':'뜻 모두 보기'}</button><button id="lf" aria-pressed="${left}">못 외운 것만</button></div>`+(T.map(g=>{const L=g[1].filter(t=>!left||S(t.id)!=2);return L.length?`<h3>${g[0]}</h3>${L.map(trow).join('')}`:''}).join('')||'<p class="empty">19개를 모두 외웠어요.</p>')+`<h3>헷갈리기 쉬운 짝</h3>${PAIR.map(p=>`<details><summary>${p[0]}</summary><p>${p[1]}</p></details>`).join('')}`;
+app.innerHTML=`<p class="note">뜻을 먼저 말해 본 뒤 용어를 눌러 확인하세요. 19개 중 ${n}개를 외웠어요.</p><div class="tb row"><button class="p" id="qs">퀴즈 풀기</button><button id="al">${all?'뜻 모두 가리기':'뜻 모두 보기'}</button><button id="lf" aria-pressed="${left}">못 외운 것만</button></div>`+(T.map(g=>{const L=g[1].filter(t=>!left||S(t.id)!=2);return L.length?`<h3>${g[0]}</h3>${L.map(trow).join('')}`:''}).join('')||'<p class="empty">19개를 모두 외웠어요.</p>')+`<h3>헷갈리기 쉬운 짝</h3>${PAIR.map(p=>`<details><summary>${p[0]}</summary><p>${p[1]}</p></details>`).join('')}`;
 const keep=s=>{terms();$(s)?.focus({preventScroll:true})};
-$('#al').onclick=()=>{TS.forEach(t=>all?seen.delete(t.id):seen.add(t.id));keep('#al')};$('#lf').onclick=()=>{left=!left;keep('#lf')};
+$('#qs').onclick=()=>go('quiz');$('#al').onclick=()=>{TS.forEach(t=>all?seen.delete(t.id):seen.add(t.id));keep('#al')};$('#lf').onclick=()=>{left=!left;keep('#lf')};
 app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=b.dataset.t;seen.has(i)?seen.delete(i):seen.add(i);keep(`[data-t=${i}]`)});
 app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=b.dataset.k;put(i,{s:S(i)==2?0:2});keep(`[data-k=${i}]`)})};
-const cur=()=>{const h=location.hash.slice(1);return by[h]||['major','general','terms','review','mock'].includes(h)?h:'major'};
-const draw=()=>{stop();const v=cur();by[v]?show(v):v=='mock'?mock():v=='terms'?terms():home(v);const on=by[v]?back:v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go==on));prog();const y=$('nav').offsetTop;if(by[v])scrollTo(0,$('#top').offsetHeight);else scrollTo(0,0)};
+const cur=()=>{const h=location.hash.slice(1);return by[h]||['major','general','terms','quiz','review','mock'].includes(h)?h:'major'};
+const draw=()=>{stop();const v=cur();by[v]?show(v):v=='mock'?mock():v=='quiz'?quiz():v=='terms'?terms():home(v);const on=by[v]?back:v=='quiz'?'terms':v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go==on));prog();const y=$('nav').offsetTop;if(by[v])scrollTo(0,$('#top').offsetHeight);else scrollTo(0,0)};
 const go=v=>{if(cur()==v&&location.hash)draw();else location.hash=v};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{find='';go(b.dataset.go)});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)go(b.dataset.q)});
